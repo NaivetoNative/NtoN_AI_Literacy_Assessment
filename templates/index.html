@@ -115,7 +115,10 @@
                     <li class="flex items-start"><span class="mr-2">✓</span> Rewritten examples from YOUR logs</li>
                     <li class="flex items-start"><span class="mr-2">✓</span> 30-day practice plan</li>
                 </ul>
-                <p class="text-xs opacity-90">Unlocks after free score</p>
+                <button onclick="buyDirectly('gaps_report')" class="w-full bg-white text-blue-600 py-3 px-4 rounded-lg hover:bg-gray-100 transition font-semibold mb-2">
+                    Buy Now
+                </button>
+                <p class="text-xs opacity-90 text-center">Or buy after free upload</p>
             </div>
 
             <!-- $100/mo Tier -->
@@ -131,6 +134,9 @@
                     <li class="flex items-start"><span class="mr-2">✓</span> Custom workflows</li>
                     <li class="flex items-start"><span class="mr-2">✓</span> Certification at Level 7+</li>
                 </ul>
+                <button onclick="buyDirectly('coaching')" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition font-semibold">
+                    Start Coaching
+                </button>
             </div>
 
             <!-- Enterprise -->
@@ -374,5 +380,18 @@ document.getElementById('toggle-instructions').addEventListener('click', () => {
     const instructions = document.getElementById('export-instructions');
     instructions.classList.toggle('hidden');
 });
+
+async function buyDirectly(tier) {
+    const response = await fetch('/buy-direct/' + tier, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    });
+    const data = await response.json();
+    if (data.url) {
+        window.location.href = data.url;
+    } else if (data.error) {
+        alert('Error: ' + data.error);
+    }
+}
 </script>
 {% endblock %}

@@ -19,6 +19,26 @@
         </div>
     </div>
     
+    {% if current_user.subscription_tier in ['gaps_report', 'coaching'] %}
+    <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-6 mb-8">
+        <h3 class="text-xl font-semibold mb-3">✨ Upload Your ChatGPT Export</h3>
+        <p class="text-gray-700 mb-4">You have access to the <strong>{{ current_user.subscription_tier.replace('_', ' ').title() }}</strong> tier. Upload your ChatGPT conversation history to get your full analysis immediately.</p>
+        <div id="dashboard-upload-area" class="border-4 border-dashed border-blue-300 rounded-lg p-8 bg-white hover:bg-blue-50 transition cursor-pointer text-center">
+            <input type="file" id="dashboard-file-input" class="hidden" accept=".zip,.json">
+            <div id="dashboard-upload-content">
+                <p class="font-semibold text-gray-900 mb-2">Click to upload your ChatGPT export</p>
+                <p class="text-sm text-gray-600">Max 500 MB</p>
+            </div>
+            <div id="dashboard-upload-progress" class="hidden">
+                <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                    <div id="dashboard-progress-bar" class="bg-blue-600 h-3 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="dashboard-progress-text" class="text-gray-700 text-sm">Uploading...</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
     <div class="bg-white rounded-lg shadow-lg p-8">
         <h2 class="text-2xl font-bold mb-6">Your Analyses</h2>
         
@@ -55,4 +75,74 @@
         {% endif %}
     </div>
 </div>
+
+<script>
+const dashUploadArea = document.getElementById('dashboard-upload-area');
+const dashFileInput = document.getElementById('dashboard-file-input');
+const MAX_FILE_SIZE = 500 * 1024 * 1024;
+
+if (dashUploadArea) {
+    dashUploadArea.addEventListener('click', () => dashFileInput.click());
+    
+    dashFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (!file.name.endsWith('.zip') && !file.name.endsWith('.json')) {
+                alert('Please upload a .zip or .json file');
+                return;
+            }
+            if (file.size > MAX_FILE_SIZE) {
+                alert('File is too large. Maximum size is 500 MB.');
+                return;
+            }
+            uploadFromDashboard(file);
+        }
+    });
+}
+
+function uploadFromDashboard(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    document.getElementById('dashboard-upload-content').classList.add('hidden');
+    document.getElementById('dashboard-upload-progress').classList.remove('hidden');
+    
+    const xhr = new XMLHttpRequest();
+    
+    xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+            const percentComplete = (e.loaded / e.total) * 100;
+            document.getElementById('dashboard-progress-bar').style.width = percentComplete + '%';
+            document.getElementById('dashboard-progress-text').textContent = `Uploading... ${Math.round(percentComplete)}%`;
+        }
+    });
+    
+    xhr.addEventListener('load', () => {
+        if (xhr.status === 200) {
+            const response = JSON.parse(xhr.responseText);
+            document.getElementById('dashboard-progress-text').textContent = 'Processing...';
+            setTimeout(() => {
+                window.location.href = `/analysis/${response.analysis_id}/results`;
+            }, 1000);
+        } else {
+            alert('Upload failed. Please try again.');
+            resetDashboardUpload();
+        }
+    });
+    
+    xhr.addEventListener('error', () => {
+        alert('Upload failed. Please try again.');
+        resetDashboardUpload();
+    });
+    
+    xhr.open('POST', '/upload');
+    xhr.send(formData);
+}
+
+function resetDashboardUpload() {
+    document.getElementById('dashboard-upload-content').classList.remove('hidden');
+    document.getElementById('dashboard-upload-progress').classList.add('hidden');
+    document.getElementById('dashboard-progress-bar').style.width = '0%';
+}
+</script>
 {% endblock %}

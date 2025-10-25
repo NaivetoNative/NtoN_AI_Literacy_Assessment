@@ -139,6 +139,18 @@ def logged_in(blueprint, token):
     user = save_user(user_claims)
     login_user(user)
     blueprint.token = token
+    
+    pending_purchase = session.pop("pending_purchase", None)
+    if pending_purchase:
+        user.subscription_tier = pending_purchase['tier']
+        user.subscription_status = 'active'
+        user.stripe_customer_id = pending_purchase.get('stripe_customer_id')
+        if pending_purchase['tier'] == 'coaching':
+            user.stripe_subscription_id = pending_purchase.get('stripe_payment_id')
+        else:
+            user.stripe_payment_id = pending_purchase.get('stripe_payment_id')
+        db.session.commit()
+    
     next_url = session.pop("next_url", None)
     if next_url is not None:
         return redirect(next_url)

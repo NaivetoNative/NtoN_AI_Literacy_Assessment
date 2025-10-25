@@ -54,6 +54,13 @@ def upload_file():
         analysis_status='pending'
     )
     
+    if current_user.is_authenticated:
+        analysis.user_id = current_user.id
+        analysis.email = current_user.email
+        if current_user.subscription_tier in ['gaps_report', 'coaching']:
+            analysis.payment_status = 'paid'
+            analysis.tier_purchased = current_user.subscription_tier
+    
     db.session.add(analysis)
     db.session.commit()
     
@@ -138,6 +145,56 @@ def create_checkout_session():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/buy-direct/<tier>', methods=['POST'])
+def buy_direct(tier):
+    try:
+        YOUR_DOMAIN = os.environ.get('REPLIT_DEV_DOMAIN', 
+                      os.environ.get('REPLIT_DOMAINS', 'localhost:5000').split(',')[0])
+        
+        if tier == 'gaps_report':
+            checkout_session = stripe.checkout.Session.create(
+                line_items=[{
+                    'price_data': {
+                        'currency': 'usd',
+                        'product_data': {
+                            'name': 'AI Gaps Report',
+                            'description': 'Full personalized improvement plan with 30-day practice guide',
+                        },
+                        'unit_amount': 1000,
+                    },
+                    'quantity': 1,
+                }],
+                mode='payment',
+                success_url=f'https://{YOUR_DOMAIN}/payment/success?session_id={{CHECKOUT_SESSION_ID}}',
+                cancel_url=f'https://{YOUR_DOMAIN}/',
+                metadata={'tier': tier, 'direct_purchase': 'true'}
+            )
+        elif tier == 'coaching':
+            checkout_session = stripe.checkout.Session.create(
+                line_items=[{
+                    'price_data': {
+                        'currency': 'usd',
+                        'product_data': {
+                            'name': 'AI Performance Coaching',
+                            'description': 'Monthly coaching with weekly calls and direct access',
+                        },
+                        'unit_amount': 10000,
+                        'recurring': {'interval': 'month'},
+                    },
+                    'quantity': 1,
+                }],
+                mode='subscription',
+                success_url=f'https://{YOUR_DOMAIN}/payment/success?session_id={{CHECKOUT_SESSION_ID}}',
+                cancel_url=f'https://{YOUR_DOMAIN}/',
+                metadata={'tier': tier, 'direct_purchase': 'true'}
+            )
+        else:
+            return jsonify({'error': 'Invalid tier'}), 400
+        
+        return jsonify({'url': checkout_session.url})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/payment/success')
 def payment_success():
     session_id = request.args.get('session_id')
@@ -148,21 +205,49 @@ def payment_success():
     
     try:
         checkout_session = stripe.checkout.Session.retrieve(session_id)
-        analysis = Analysis.query.get(analysis_id)
         
-        if analysis and checkout_session.payment_status == 'paid':
-            analysis.payment_status = 'paid'
-            analysis.stripe_payment_id = checkout_session.payment_intent
-            analysis.payment_amount = checkout_session.amount_total / 100
-            analysis.tier_purchased = checkout_session.metadata.get('tier', 'gaps_report')
+        if checkout_session.payment_status == 'paid':
+            tier = checkout_session.metadata.get('tier', 'gaps_report')
+            is_direct_purchase = checkout_session.metadata.get('direct_purchase') == 'true'
             
-            if current_user.is_authenticated:
-                analysis.user_id = current_user.id
-                analysis.email = current_user.email
+            if is_direct_purchase:
+                if not current_user.is_authenticated:
+                    session['pending_purchase'] = {
+                        'tier': tier,
+                        'stripe_payment_id': checkout_session.payment_intent if checkout_session.mode == 'payment' else checkout_session.subscription,
+                        'stripe_customer_id': checkout_session.customer,
+                        'amount': checkout_session.amount_total / 100 if checkout_session.amount_total else 100
+                    }
+                    return redirect(url_for('replit_auth.login'))
+                
+                current_user.subscription_tier = tier
+                current_user.subscription_status = 'active'
+                current_user.stripe_customer_id = checkout_session.customer
+                if tier == 'coaching' and checkout_session.subscription:
+                    current_user.stripe_subscription_id = checkout_session.subscription
+                elif tier == 'gaps_report' and checkout_session.payment_intent:
+                    current_user.stripe_payment_id = checkout_session.payment_intent
+                db.session.commit()
+                
+                return redirect(url_for('dashboard'))
             
-            db.session.commit()
+            else:
+                analysis = Analysis.query.get(analysis_id)
+                if analysis:
+                    analysis.payment_status = 'paid'
+                    analysis.stripe_payment_id = checkout_session.payment_intent
+                    analysis.payment_amount = checkout_session.amount_total / 100
+                    analysis.tier_purchased = tier
+                    
+                    if current_user.is_authenticated:
+                        analysis.user_id = current_user.id
+                        analysis.email = current_user.email
+                    
+                    db.session.commit()
+                
+                return redirect(url_for('analysis_results', analysis_id=analysis_id))
         
-        return redirect(url_for('analysis_results', analysis_id=analysis_id))
+        return redirect(url_for('index'))
     except Exception as e:
         return f"Error: {str(e)}", 500
 
@@ -186,6 +271,17 @@ def contact_submit():
 @app.route('/dashboard')
 @require_login
 def dashboard():
+    pending_purchase = session.pop("pending_purchase", None)
+    if pending_purchase:
+        current_user.subscription_tier = pending_purchase['tier']
+        current_user.subscription_status = 'active'
+        current_user.stripe_customer_id = pending_purchase.get('stripe_customer_id')
+        if pending_purchase['tier'] == 'coaching':
+            current_user.stripe_subscription_id = pending_purchase.get('stripe_payment_id')
+        else:
+            current_user.stripe_payment_id = pending_purchase.get('stripe_payment_id')
+        db.session.commit()
+    
     user_analyses = Analysis.query.filter_by(user_id=current_user.id).order_by(Analysis.upload_date.desc()).all()
     return render_template('dashboard.html', analyses=user_analyses)
 

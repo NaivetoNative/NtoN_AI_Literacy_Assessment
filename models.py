@@ -14,6 +14,8 @@ class User(UserMixin, db.Model):
     profile_image_url = db.Column(db.String, nullable=True)
     
     stripe_customer_id = db.Column(db.String, nullable=True)
+    stripe_subscription_id = db.Column(db.String, nullable=True)
+    stripe_payment_id = db.Column(db.String, nullable=True)
     subscription_tier = db.Column(db.String, default='free')
     subscription_status = db.Column(db.String, default='inactive')
     is_admin = db.Column(db.Boolean, default=False)
