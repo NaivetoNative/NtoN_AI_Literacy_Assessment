@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}You're Using ChatGPT Wrong - AI Literacy Assessment{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <!-- Hero Section -->
+    <div class="text-center mb-16">
+        <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-4">
+            You're Using ChatGPT Wrong
+        </h1>
+        <p class="text-2xl text-gray-600 mb-8">
+            (I can prove it with your own conversation history)
+        </p>
+        
+        <div class="max-w-3xl mx-auto text-lg text-gray-700 space-y-4 mb-12">
+            <p>I've analyzed <strong>2,300+ ChatGPT conversations</strong> and discovered:</p>
+            <p class="text-xl font-semibold text-blue-600">90% of users are stuck at Level 4-5 when they could be at Level 7+</p>
+            <p>The difference? About <strong>15 hours per week of productivity</strong>.</p>
+        </div>
+
+        <!-- Upload Form -->
+        <div class="max-w-2xl mx-auto">
+            <div id="upload-area" class="border-4 border-dashed border-blue-300 rounded-lg p-12 bg-blue-50 hover:bg-blue-100 transition cursor-pointer">
+                <input type="file" id="file-input" class="hidden" accept=".zip,.json">
+                <div id="upload-content">
+                    <svg class="mx-auto h-16 w-16 text-blue-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M24 14v20m-10-10h20" />
+                    </svg>
+                    <p class="text-xl font-semibold text-gray-900 mb-2">Upload your ChatGPT export to get your free score</p>
+                    <p class="text-gray-600">Drag & drop or click to browse (max 500 MB)</p>
+                </div>
+                <div id="upload-progress" class="hidden">
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                        <div id="progress-bar" class="bg-blue-600 h-4 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="progress-text" class="text-gray-700">Uploading...</p>
+                </div>
+            </div>
+            
+            <!-- Export Instructions Toggle -->
+            <div class="mt-8">
+                <button id="toggle-instructions" class="text-blue-600 hover:text-blue-700 font-medium">
+                    📋 How to export your ChatGPT history →
+                </button>
+                <div id="export-instructions" class="hidden mt-4 bg-white rounded-lg p-6 text-left border">
+                    <h3 class="font-semibold text-lg mb-3">How to Export Your ChatGPT History:</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                        <li>Go to <a href="https://chat.openai.com" target="_blank" class="text-blue-600 hover:underline">chat.openai.com</a></li>
+                        <li>Click your profile icon (bottom left)</li>
+                        <li>Settings → Data controls</li>
+                        <li>Click "Export data" → "Confirm export"</li>
+                        <li>Wait for email (usually 5-10 minutes)</li>
+                        <li>Click "Download" in the email</li>
+                        <li>Upload the .zip file here</li>
+                    </ol>
+                    <p class="mt-3 text-sm text-gray-500">Note: The export includes ALL your conversations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="bg-white rounded-lg shadow-lg p-8 mb-16">
+        <h2 class="text-3xl font-bold text-center mb-8">How It Works</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="text-center">
+                <div class="text-4xl mb-4">📤</div>
+                <h3 class="font-semibold text-lg mb-2">1. Upload</h3>
+                <p class="text-gray-600">Upload your ChatGPT history (free)</p>
+            </div>
+            <div class="text-center">
+                <div class="text-4xl mb-4">📊</div>
+                <h3 class="font-semibold text-lg mb-2">2. See Your Score</h3>
+                <p class="text-gray-600">Get your AI literacy score instantly</p>
+            </div>
+            <div class="text-center">
+                <div class="text-4xl mb-4">🚀</div>
+                <h3 class="font-semibold text-lg mb-2">3. Upgrade</h3>
+                <p class="text-gray-600">Unlock your personalized improvement plan ($10)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Cards -->
+    <div class="mb-16">
+        <h2 class="text-3xl font-bold text-center mb-4">Choose Your Path</h2>
+        <p class="text-center text-gray-600 mb-8">Prices increase as our dataset grows. Lock in current rate now.</p>
+        
+        <div class="grid md:grid-cols-4 gap-6">
+            <!-- Free Score -->
+            <div class="bg-white rounded-lg shadow-lg p-6 border-2 border-blue-200">
+                <h3 class="font-bold text-xl mb-2">Free Score</h3>
+                <p class="text-sm text-gray-600 mb-4">Start here ↑</p>
+                <ul class="space-y-2 mb-6 text-sm">
+                    <li class="flex items-start"><span class="mr-2">✓</span> Upload & analyze</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Overall score + 5 competencies</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Level classification</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Brief summary</li>
+                </ul>
+            </div>
+
+            <!-- $10 Tier -->
+            <div class="bg-blue-600 text-white rounded-lg shadow-lg p-6 transform scale-105">
+                <h3 class="font-bold text-xl mb-2">AI Gaps Report</h3>
+                <p class="text-3xl font-bold mb-4">$10 <span class="text-sm font-normal">one-time</span></p>
+                <ul class="space-y-2 mb-6 text-sm">
+                    <li class="flex items-start"><span class="mr-2">✓</span> Everything in Free</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Full improvement plan</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Specific techniques for YOUR gaps</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Rewritten examples from YOUR logs</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> 30-day practice plan</li>
+                </ul>
+                <p class="text-xs opacity-90">Unlocks after free score</p>
+            </div>
+
+            <!-- $100/mo Tier -->
+            <div class="bg-white rounded-lg shadow-lg p-6 border-2 border-blue-200">
+                <div class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded mb-2 inline-block">Limited to 10 clients</div>
+                <h3 class="font-bold text-xl mb-2">AI Performance Coaching</h3>
+                <p class="text-3xl font-bold mb-4 text-gray-900">$100 <span class="text-sm font-normal">/month</span></p>
+                <ul class="space-y-2 mb-6 text-sm text-gray-700">
+                    <li class="flex items-start"><span class="mr-2">✓</span> Everything in Gaps Report</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Monthly re-analysis</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> 30-min weekly coaching calls</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Direct access (Slack/WhatsApp)</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Custom workflows</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Certification at Level 7+</li>
+                </ul>
+            </div>
+
+            <!-- Enterprise -->
+            <div class="bg-white rounded-lg shadow-lg p-6 border-2 border-gray-200">
+                <h3 class="font-bold text-xl mb-2">Team Assessment</h3>
+                <p class="text-3xl font-bold mb-4 text-gray-900">Custom</p>
+                <ul class="space-y-2 mb-6 text-sm text-gray-700">
+                    <li class="flex items-start"><span class="mr-2">✓</span> Assess entire team</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Team dashboard</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Identify champions & gaps</li>
+                    <li class="flex items-start"><span class="mr-2">✓</span> Training recommendations</li>
+                </ul>
+                <button onclick="showContactForm()" class="w-full bg-gray-800 text-white py-2 px-4 rounded hover:bg-gray-700 transition">
+                    Contact for Pricing
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust Section -->
+    <div class="bg-white rounded-lg shadow-lg p-8 mb-16">
+        <div class="grid md:grid-cols-3 gap-8 text-center">
+            <div>
+                <div class="text-3xl font-bold text-blue-600 mb-2">2,300+</div>
+                <p class="text-gray-600">Conversations analyzed</p>
+            </div>
+            <div>
+                <div class="text-3xl font-bold text-blue-600 mb-2">🔒</div>
+                <p class="text-gray-600">Your data deleted after analysis</p>
+            </div>
+            <div>
+                <div class="text-3xl font-bold text-blue-600 mb-2">2,347</div>
+                <p class="text-gray-600">People analyzed this week</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="mb-16">
+        <h2 class="text-3xl font-bold text-center mb-8">Frequently Asked Questions</h2>
+        <div class="max-w-3xl mx-auto space-y-4">
+            <details class="bg-white rounded-lg shadow p-6">
+                <summary class="font-semibold cursor-pointer">Is my data safe?</summary>
+                <p class="mt-3 text-gray-600">Your logs are analyzed and immediately deleted. We only keep aggregated insights (like average prompt length, conversation frequency) to improve our scoring algorithm. Your actual conversations are never stored.</p>
+            </details>
+            
+            <details class="bg-white rounded-lg shadow p-6">
+                <summary class="font-semibold cursor-pointer">Can't I just ask ChatGPT to analyze my logs?</summary>
+                <p class="mt-3 text-gray-600">You could, but it won't tell you what you don't know to ask. My analysis framework comes from patterns discovered across 2,300+ real conversations.</p>
+            </details>
+            
+            <details class="bg-white rounded-lg shadow p-6">
+                <summary class="font-semibold cursor-pointer">What if I'm already advanced?</summary>
+                <p class="mt-3 text-gray-600">Great! You'll either get validation or discover blind spots. Many Level 7+ users are surprised by what they're missing.</p>
+            </details>
+            
+            <details class="bg-white rounded-lg shadow p-6">
+                <summary class="font-semibold cursor-pointer">How long does analysis take?</summary>
+                <p class="mt-3 text-gray-600">The free score appears in 30-60 seconds. The full improvement plan is unlocked instantly when you pay $10.</p>
+            </details>
+
+            <details class="bg-white rounded-lg shadow p-6">
+                <summary class="font-semibold cursor-pointer">What if my export is larger than 500 MB?</summary>
+                <p class="mt-3 text-gray-600">That means you're a power user! (Most exports are 10-100 MB). Our automated system handles up to 500 MB. For larger exports, we'll do a personalized analysis. Book a quick call and we'll get you taken care of - no extra charge.</p>
+            </details>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div id="contact-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+        <h3 class="text-2xl font-bold mb-4">Request Team Assessment Quote</h3>
+        <form id="contact-form" class="space-y-4">
+            <input type="text" name="name" placeholder="Name" required class="w-full border rounded px-3 py-2">
+            <input type="email" name="email" placeholder="Email" required class="w-full border rounded px-3 py-2">
+            <input type="text" name="company" placeholder="Company" class="w-full border rounded px-3 py-2">
+            <input type="text" name="team_size" placeholder="Team Size" class="w-full border rounded px-3 py-2">
+            <textarea name="message" placeholder="Tell us about your needs" rows="4" class="w-full border rounded px-3 py-2"></textarea>
+            <div class="flex space-x-3">
+                <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700">Submit</button>
+                <button type="button" onclick="hideContactForm()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded hover:bg-gray-400">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Power User Modal -->
+<div id="power-user-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+        <h3 class="text-2xl font-bold mb-4">🚀 Wow, You're a Power User!</h3>
+        <p class="mb-4">Your ChatGPT export is <span id="file-size-display"></span> - that's impressive!</p>
+        <p class="mb-4">Our automated system currently handles files up to 500 MB. For power users like you, let's do a personalized analysis.</p>
+        <p class="font-semibold mb-2">Book a 15-minute call and we'll:</p>
+        <ul class="space-y-2 mb-6">
+            <li>✓ Analyze your full conversation history</li>
+            <li>✓ Give you a detailed breakdown</li>
+            <li>✓ Discuss advanced optimization strategies</li>
+            <li>✓ No charge for the analysis</li>
+        </ul>
+        <div class="flex space-x-3">
+            <a href="#" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 text-center">Schedule Call Now</a>
+            <button type="button" onclick="hidePowerUserModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded hover:bg-gray-400">Close</button>
+        </div>
+        <p class="text-sm text-gray-500 mt-4 text-center">Or email: analyze@example.com</p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const uploadArea = document.getElementById('upload-area');
+const fileInput = document.getElementById('file-input');
+const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500 MB
+
+uploadArea.addEventListener('click', () => fileInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('border-blue-500');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('border-blue-500');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('border-blue-500');
+    const file = e.dataTransfer.files[0];
+    handleFile(file);
+});
+
+fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    handleFile(file);
+});
+
+function handleFile(file) {
+    if (!file) return;
+    
+    // Check file type
+    if (!file.name.endsWith('.zip') && !file.name.endsWith('.json')) {
+        alert('Please upload a .zip or .json file');
+        return;
+    }
+    
+    // Check file size
+    if (file.size > MAX_FILE_SIZE) {
+        showPowerUserModal(file.size);
+        return;
+    }
+    
+    uploadFile(file);
+}
+
+function uploadFile(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    document.getElementById('upload-content').classList.add('hidden');
+    document.getElementById('upload-progress').classList.remove('hidden');
+    
+    const xhr = new XMLHttpRequest();
+    
+    xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+            const percentComplete = (e.loaded / e.total) * 100;
+            document.getElementById('progress-bar').style.width = percentComplete + '%';
+            document.getElementById('progress-text').textContent = `Uploading... ${Math.round(percentComplete)}%`;
+        }
+    });
+    
+    xhr.addEventListener('load', () => {
+        if (xhr.status === 200) {
+            const response = JSON.parse(xhr.responseText);
+            document.getElementById('progress-text').textContent = 'Analyzing...';
+            setTimeout(() => {
+                window.location.href = `/analysis/${response.analysis_id}/results`;
+            }, 1000);
+        } else {
+            alert('Upload failed. Please try again.');
+            resetUploadArea();
+        }
+    });
+    
+    xhr.addEventListener('error', () => {
+        alert('Upload failed. Please try again.');
+        resetUploadArea();
+    });
+    
+    xhr.open('POST', '/upload');
+    xhr.send(formData);
+}
+
+function resetUploadArea() {
+    document.getElementById('upload-content').classList.remove('hidden');
+    document.getElementById('upload-progress').classList.add('hidden');
+    document.getElementById('progress-bar').style.width = '0%';
+}
+
+function showPowerUserModal(fileSize) {
+    const sizeInGB = (fileSize / (1024 * 1024 * 1024)).toFixed(2);
+    document.getElementById('file-size-display').textContent = sizeInGB + ' GB';
+    document.getElementById('power-user-modal').classList.remove('hidden');
+}
+
+function hidePowerUserModal() {
+    document.getElementById('power-user-modal').classList.add('hidden');
+    fileInput.value = '';
+}
+
+function showContactForm() {
+    document.getElementById('contact-modal').classList.remove('hidden');
+}
+
+function hideContactForm() {
+    document.getElementById('contact-modal').classList.add('hidden');
+}
+
+document.getElementById('contact-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    
+    const response = await fetch('/contact', {
+        method: 'POST',
+        body: formData
+    });
+    
+    if (response.ok) {
+        alert('Thank you! We\'ll be in touch soon.');
+        hideContactForm();
+        e.target.reset();
+    } else {
+        alert('Something went wrong. Please try again.');
+    }
+});
+
+document.getElementById('toggle-instructions').addEventListener('click', () => {
+    const instructions = document.getElementById('export-instructions');
+    instructions.classList.toggle('hidden');
+});
+</script>
+{% endblock %}
